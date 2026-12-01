@@ -437,35 +437,37 @@ class User {
             } catch (\Exception $e) {}
 
             // NULLに設定するもの（他ユーザーのデータに紐付くもの）
-            $nullifyTables = [
-                'schedules' => 'creator_id',
-                'messages' => 'sender_id',
-                'bulletin_posts' => 'author_id',
-                'bulletin_categories' => 'created_by',
-                'workflow_templates' => 'creator_id',
-                'workflow_requests' => 'requester_id',
-                'workflow_approvals' => 'approver_id',
-                'workflow_approvals' => 'delegate_id',
-                'web_databases' => 'creator_id',
-                'web_database_records' => 'creator_id',
-                'web_database_records' => 'updater_id',
-                'web_database_views' => 'creator_id',
-                'file_folders' => 'created_by',
-                'file_entries' => 'uploaded_by',
-                'file_entries' => 'checked_out_by',
-                'file_versions' => 'uploaded_by',
-                'file_permissions' => 'created_by',
-                'file_approval_requests' => 'requested_by',
-                'file_approval_steps' => 'approver_id',
-                'task_cards' => 'created_by',
-                'task_attachments' => 'uploaded_by',
-                'task_boards' => 'created_by',
-                'teams' => 'created_by',
-                'daily_reports' => 'user_id',
-                'daily_report_templates' => 'user_id',
+            // 同じテーブルに複数の列があるため、連想配列ではなく組の配列にする
+            // （キーが重複すると後の列だけが残り、approver_id などが NULL にならず削除が失敗していた）
+            $nullifyColumns = [
+                ['schedules', 'creator_id'],
+                ['messages', 'sender_id'],
+                ['bulletin_posts', 'author_id'],
+                ['bulletin_categories', 'created_by'],
+                ['workflow_templates', 'creator_id'],
+                ['workflow_requests', 'requester_id'],
+                ['workflow_approvals', 'approver_id'],
+                ['workflow_approvals', 'delegate_id'],
+                ['web_databases', 'creator_id'],
+                ['web_database_records', 'creator_id'],
+                ['web_database_records', 'updater_id'],
+                ['web_database_views', 'creator_id'],
+                ['file_folders', 'created_by'],
+                ['file_entries', 'uploaded_by'],
+                ['file_entries', 'checked_out_by'],
+                ['file_versions', 'uploaded_by'],
+                ['file_permissions', 'created_by'],
+                ['file_approval_requests', 'requested_by'],
+                ['file_approval_steps', 'approver_id'],
+                ['task_cards', 'created_by'],
+                ['task_attachments', 'uploaded_by'],
+                ['task_boards', 'created_by'],
+                ['teams', 'created_by'],
+                ['daily_reports', 'user_id'],
+                ['daily_report_templates', 'user_id'],
             ];
 
-            foreach ($nullifyTables as $table => $column) {
+            foreach ($nullifyColumns as [$table, $column]) {
                 try {
                     $this->db->execute("UPDATE {$table} SET {$column} = NULL WHERE {$column} = ?", [$id]);
                 } catch (\Exception $e) {
