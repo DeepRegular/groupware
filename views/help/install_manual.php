@@ -264,7 +264,7 @@ composer install --no-dev</pre>
     }
 
     location ~ \.php$ {
-        fastcgi_pass unix:/run/php/php8.2-fpm.sock;  # PHP の版に合わせて変更
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         include fastcgi_params;
     }
@@ -298,16 +298,16 @@ FLUSH PRIVILEGES;</pre>
                     <pre style="margin:0;white-space:pre-wrap;">http://groupware.example.com/</pre>
                 </div>
                 <p>インストーラーは以下の 5 ステップで構成されております。</p>
-                <div class="manual-step"><span class="manual-step-num">1</span><span class="manual-step-text"><strong>環境チェック</strong> — PHP バージョン、必須拡張モジュール、<code>config/</code>・<code>uploads/</code>・<code>exports/</code> への書き込み権限が確認されます。</span></div>
+                <div class="manual-step"><span class="manual-step-num">1</span><span class="manual-step-text"><strong>環境チェック</strong> — PHP バージョン、必須拡張モジュール、次のディレクトリへの書き込み権限が確認されます: <code>config/</code> <code>uploads/</code> <code>exports/</code></span></div>
                 <div class="manual-step"><span class="manual-step-num">2</span><span class="manual-step-text"><strong>データベース設定</strong> — ホスト名、データベース名、ユーザー名、パスワードを入力してください。接続できると <code>schema.sql</code> によってテーブルが作成されます。</span></div>
                 <div class="manual-step"><span class="manual-step-num">3</span><span class="manual-step-text"><strong>管理者アカウントの作成</strong> — システム管理者の表示名、ユーザー名、メールアドレス、パスワードを設定してください。</span></div>
                 <div class="manual-step"><span class="manual-step-num">4</span><span class="manual-step-text"><strong>アプリケーション設定</strong> — アプリケーション名、会社名、タイムゾーンを設定してください。</span></div>
-                <div class="manual-step"><span class="manual-step-num">5</span><span class="manual-step-text"><strong>確認とインストール</strong> — <code>upgrade_*.sql</code> の適用、管理者の登録、<code>config/database.php</code>・<code>config/config.php</code>・<code>install.lock</code> の作成が行われます。</span></div>
+                <div class="manual-step"><span class="manual-step-num">5</span><span class="manual-step-text"><strong>確認とインストール</strong> — <code>upgrade_*.sql</code> の適用、管理者の登録、設定ファイルと <code>install.lock</code> の作成が行われます。</span></div>
                 <p><code>schema.sql</code> が登録する初期管理者（<code>admin</code> / <code>admin123</code>）は、Step 3 で入力した管理者に置き換わります。</p>
 
                 <div class="manual-info">
                     <strong><i class="fas fa-info-circle me-1"></i>情報：</strong>
-                    インストールが完了すると、プロジェクトルートに <code>install.lock</code> が自動で作成され、インストーラーは開かなくなります。セキュリティのため、<code>public/install.php</code> も削除してください。
+                    インストールが完了すると、プロジェクトルートに <code>install.lock</code> が自動で作成され、インストーラーは開かなくなります。<code>public/install.php</code> はセキュリティのため削除してください。
                 </div>
 
                 <!-- Step 5 -->
@@ -355,7 +355,7 @@ return [
                 </div>
 
                 <h4>3-2. テーブルの作成</h4>
-                <p><code>db/schema.sql</code> のあとに、<code>db/upgrade_*.sql</code> をすべてファイル名の順にインポートしてください。<code>schema.sql</code> だけでは、掲示板・ファイル管理・日報などのテーブルが揃いません。</p>
+                <p><code>db/schema.sql</code> を流したあとに、<code>db/upgrade_*.sql</code> をすべてファイル名の順にインポートしてください。<code>schema.sql</code> だけでは、掲示板・ファイル管理・日報などのテーブルが揃いません。</p>
                 <div class="code-block">
                     <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy me-1"></i>コピー</button>
                     <pre style="margin:0;white-space:pre-wrap;">cat db/schema.sql db/upgrade_*.sql | mysql -u groupware_user -p groupware_db</pre>
@@ -366,7 +366,7 @@ return [
                 </div>
 
                 <h4>3-3. 管理者アカウント</h4>
-                <p><code>schema.sql</code> が初期管理者を登録します。ユーザー名 <code>admin</code>、パスワード <code>admin123</code> でログインし、すぐにパスワードを変更してください。</p>
+                <p><code>schema.sql</code> が初期管理者を登録します。<code>admin</code> / <code>admin123</code> でログインし、すぐにパスワードを変更してください。</p>
                 <p>手動インストールでは <code>public/install.php</code> は使いません。削除しておいてください。</p>
             </div>
         </div>
