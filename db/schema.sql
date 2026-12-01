@@ -1,6 +1,4 @@
--- データベース作成
-CREATE DATABASE IF NOT EXISTS g_session;
-USE g_session;
+-- 接続中のデータベースに作成する（mysql コマンドでデータベース名を指定）
 
 -- 組織テーブル
 CREATE TABLE IF NOT EXISTS organizations (

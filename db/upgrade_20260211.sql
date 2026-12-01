@@ -1,5 +1,4 @@
 -- 2026-02-11 feature upgrade
-USE g_session;
 
 ALTER TABLE notifications
     MODIFY COLUMN type ENUM('schedule', 'workflow', 'message', 'system', 'daily_report') NOT NULL COMMENT '通知タイプ';

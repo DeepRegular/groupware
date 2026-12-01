@@ -27,13 +27,21 @@ MODIFY COLUMN type ENUM(
 ) NOT NULL COMMENT 'フィールドタイプ';
 
 -- 2. フィールドにリレーション設定カラムを追加
-ALTER TABLE web_database_fields
-ADD COLUMN relation_database_id INT NULL COMMENT 'リレーション先データベースID' AFTER is_sortable,
-ADD COLUMN relation_field_id INT NULL COMMENT 'リレーション先表示フィールドID' AFTER relation_database_id,
-ADD COLUMN relation_type ENUM('one_to_one', 'one_to_many', 'many_to_many') NULL DEFAULT 'one_to_many' COMMENT 'リレーションタイプ' AFTER relation_field_id,
-ADD COLUMN lookup_relation_field_id INT NULL COMMENT 'ルックアップ元リレーションフィールドID' AFTER relation_type,
-ADD COLUMN lookup_target_field_id INT NULL COMMENT 'ルックアップ参照先フィールドID' AFTER lookup_relation_field_id,
-ADD COLUMN calc_formula TEXT NULL COMMENT '計算フィールドの式' AFTER lookup_target_field_id;
+-- schema.sql に含まれている場合は追加しない
+SET @sql := (
+    SELECT IF(
+        EXISTS(
+            SELECT 1
+            FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE()
+              AND TABLE_NAME = 'web_database_fields'
+              AND COLUMN_NAME = 'relation_database_id'
+        ),
+        'SELECT 1',
+        'ALTER TABLE web_database_fields ADD COLUMN relation_database_id INT NULL COMMENT ''リレーション先データベースID'' AFTER is_sortable, ADD COLUMN relation_field_id INT NULL COMMENT ''リレーション先表示フィールドID'' AFTER relation_database_id, ADD COLUMN relation_type ENUM(''one_to_one'', ''one_to_many'', ''many_to_many'') NULL DEFAULT ''one_to_many'' COMMENT ''リレーションタイプ'' AFTER relation_field_id, ADD COLUMN lookup_relation_field_id INT NULL COMMENT ''ルックアップ元リレーションフィールドID'' AFTER relation_type, ADD COLUMN lookup_target_field_id INT NULL COMMENT ''ルックアップ参照先フィールドID'' AFTER lookup_relation_field_id, ADD COLUMN calc_formula TEXT NULL COMMENT ''計算フィールドの式'' AFTER lookup_target_field_id'
+    )
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- 3. リレーション中間テーブル（多対多用）
 CREATE TABLE IF NOT EXISTS web_database_relations (

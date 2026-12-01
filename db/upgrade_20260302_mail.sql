@@ -1,5 +1,4 @@
 -- 2026-03-02 mail delivery enhancement
-USE g_session;
 
 INSERT INTO settings (setting_key, setting_value, description)
 VALUES
