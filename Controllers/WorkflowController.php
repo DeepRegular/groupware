@@ -288,6 +288,9 @@ class WorkflowController extends Controller
         // 承認経路を取得
         $routeDefinitions = $this->model->getRouteDefinitions($id);
 
+        // 動的承認者の候補にするフォーム項目
+        $formDefinitions = $this->model->getFormDefinitions($id);
+
         // ユーザー一覧を取得
         $users = $this->userModel->getActiveUsers();
 
@@ -298,6 +301,7 @@ class WorkflowController extends Controller
             'title' => '承認経路設定',
             'template' => $template,
             'routeDefinitions' => $routeDefinitions,
+            'formDefinitions' => $formDefinitions,
             'users' => $users,
             'organizations' => $organizations,
             'jsFiles' => ['workflow.js', 'workflow-route-designer.js']

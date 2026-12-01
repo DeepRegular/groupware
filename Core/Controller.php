@@ -87,7 +87,8 @@ class Controller
     // CSRFトークンを検証
     protected function validateCsrfToken($token)
     {
-        return $token === $_SESSION['csrf_token'];
+        $expected = $_SESSION['csrf_token'] ?? '';
+        return is_string($token) && $token !== '' && is_string($expected) && $expected !== '' && hash_equals($expected, $token);
     }
 
     // CSRFトークンを生成

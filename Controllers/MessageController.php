@@ -425,6 +425,8 @@ class MessageController extends Controller
         // メッセージを既読にする
         if ($isRecipient) {
             $this->model->markAsRead($id, $userId);
+            // is_read は受信者ごとの値でメッセージ本体の行には無い。いま既読にしたので 1
+            $message['is_read'] = 1;
         }
 
         // 組織宛先を取得

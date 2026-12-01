@@ -70,7 +70,7 @@ $normalizeOptions = function ($options) {
                         case 'text': ?>
                             <div class="mb-3">
                                 <label for="<?php echo $fieldId; ?>" class="form-label"><?php echo htmlspecialchars($field['label']); ?> <?php echo $requiredMark; ?></label>
-                                <input type="text" class="form-control <?php echo $requiredClass; ?>" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars($fieldValue); ?>" placeholder="<?php echo htmlspecialchars($field['placeholder']); ?>" <?php echo $requiredAttr; ?>>
+                                <input type="text" class="form-control <?php echo $requiredClass; ?>" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars((string)($fieldValue ?? '')); ?>" placeholder="<?php echo htmlspecialchars((string)($field['placeholder'] ?? '')); ?>" <?php echo $requiredAttr; ?>>
                                 <?php if (!empty($field['help_text'])): ?>
                                     <small class="form-text text-muted"><?php echo htmlspecialchars($field['help_text']); ?></small>
                                 <?php endif; ?>
@@ -79,7 +79,7 @@ $normalizeOptions = function ($options) {
                         case 'textarea': ?>
                             <div class="mb-3">
                                 <label for="<?php echo $fieldId; ?>" class="form-label"><?php echo htmlspecialchars($field['label']); ?> <?php echo $requiredMark; ?></label>
-                                <textarea class="form-control <?php echo $requiredClass; ?>" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" placeholder="<?php echo htmlspecialchars($field['placeholder']); ?>" rows="3" <?php echo $requiredAttr; ?>><?php echo htmlspecialchars($fieldValue); ?></textarea>
+                                <textarea class="form-control <?php echo $requiredClass; ?>" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" placeholder="<?php echo htmlspecialchars((string)($field['placeholder'] ?? '')); ?>" rows="3" <?php echo $requiredAttr; ?>><?php echo htmlspecialchars((string)($fieldValue ?? '')); ?></textarea>
                                 <?php if (!empty($field['help_text'])): ?>
                                     <small class="form-text text-muted"><?php echo htmlspecialchars($field['help_text']); ?></small>
                                 <?php endif; ?>
@@ -137,7 +137,7 @@ $normalizeOptions = function ($options) {
                         case 'date': ?>
                             <div class="mb-3">
                                 <label for="<?php echo $fieldId; ?>" class="form-label"><?php echo htmlspecialchars($field['label']); ?> <?php echo $requiredMark; ?></label>
-                                <input type="date" class="form-control date-picker <?php echo $requiredClass; ?>" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars($fieldValue); ?>" <?php echo $requiredAttr; ?>>
+                                <input type="date" class="form-control date-picker <?php echo $requiredClass; ?>" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars((string)($fieldValue ?? '')); ?>" <?php echo $requiredAttr; ?>>
                                 <?php if (!empty($field['help_text'])): ?>
                                     <small class="form-text text-muted"><?php echo htmlspecialchars($field['help_text']); ?></small>
                                 <?php endif; ?>
@@ -146,7 +146,7 @@ $normalizeOptions = function ($options) {
                         case 'number': ?>
                             <div class="mb-3">
                                 <label for="<?php echo $fieldId; ?>" class="form-label"><?php echo htmlspecialchars($field['label']); ?> <?php echo $requiredMark; ?></label>
-                                <input type="number" class="form-control <?php echo $requiredClass; ?>" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars($fieldValue); ?>" placeholder="<?php echo htmlspecialchars($field['placeholder']); ?>" <?php echo $requiredAttr; ?>>
+                                <input type="number" class="form-control <?php echo $requiredClass; ?>" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars((string)($fieldValue ?? '')); ?>" placeholder="<?php echo htmlspecialchars((string)($field['placeholder'] ?? '')); ?>" <?php echo $requiredAttr; ?>>
                                 <?php if (!empty($field['help_text'])): ?>
                                     <small class="form-text text-muted"><?php echo htmlspecialchars($field['help_text']); ?></small>
                                 <?php endif; ?>
@@ -180,7 +180,7 @@ $normalizeOptions = function ($options) {
                             ?>
                             <div class="mb-3">
                                 <label class="form-label"><?php echo htmlspecialchars($field['label']); ?></label>
-                                <input type="text" class="form-control bg-light calc-field" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars($fieldValue); ?>" readonly
+                                <input type="text" class="form-control bg-light calc-field" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars((string)($fieldValue ?? '')); ?>" readonly
                                     data-formula="<?php echo htmlspecialchars($calcFormula); ?>"
                                     data-format="<?php echo htmlspecialchars($calcFormat); ?>"
                                     data-decimals="<?php echo (int)$calcDecimals; ?>">
@@ -190,7 +190,7 @@ $normalizeOptions = function ($options) {
                             </div>
                         <?php break;
                         case 'hidden': ?>
-                            <input type="hidden" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars($fieldValue); ?>">
+                            <input type="hidden" id="<?php echo $fieldId; ?>" name="form_data[<?php echo $fieldId; ?>]" value="<?php echo htmlspecialchars((string)($fieldValue ?? '')); ?>">
                     <?php break;
                     endswitch; ?>
                 <?php endforeach; ?>
