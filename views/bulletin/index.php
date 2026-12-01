@@ -169,7 +169,7 @@
                                     <?php if ($post['category_name']): ?>
                                         <span class="category-badge"><?php echo htmlspecialchars($post['category_name']); ?></span>
                                     <?php endif; ?>
-                                    <span><i class="far fa-user me-1"></i><?php echo htmlspecialchars($post['author_name']); ?></span>
+                                    <span><i class="far fa-user me-1"></i><?php echo htmlspecialchars($post['author_name'] ?? '（削除されたユーザー）'); ?></span>
                                     <span><i class="far fa-clock me-1"></i><?php echo date('Y/m/d H:i', strtotime($post['updated_at'])); ?></span>
                                     <span><i class="far fa-eye me-1"></i><?php echo $post['view_count']; ?></span>
                                     <?php if ($post['comment_count'] > 0): ?>
@@ -211,7 +211,7 @@
                                     <?php if ($post['category_name']): ?>
                                         <span class="category-badge"><?php echo htmlspecialchars($post['category_name']); ?></span>
                                     <?php endif; ?>
-                                    <span><i class="far fa-user me-1"></i><?php echo htmlspecialchars($post['author_name']); ?></span>
+                                    <span><i class="far fa-user me-1"></i><?php echo htmlspecialchars($post['author_name'] ?? '（削除されたユーザー）'); ?></span>
                                     <span><i class="far fa-clock me-1"></i><?php echo date('Y/m/d H:i', strtotime($post['updated_at'])); ?></span>
                                     <span><i class="far fa-eye me-1"></i><?php echo $post['view_count']; ?></span>
                                     <?php if ($post['comment_count'] > 0): ?>

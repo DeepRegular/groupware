@@ -84,7 +84,7 @@ $currentUser = $this->auth->user();
                                 <div class="message-thread-item card mb-3 <?php echo ($threadMessage['id'] == $message['id']) ? 'border-primary' : ''; ?>">
                                     <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
                                         <div>
-                                            <span class="fw-bold"><?php echo htmlspecialchars($threadMessage['sender_name']); ?></span>
+                                            <span class="fw-bold"><?php echo htmlspecialchars($threadMessage['sender_name'] ?? '（削除されたユーザー）'); ?></span>
                                             <span class="text-muted ms-2"><?php echo date('Y/m/d H:i', strtotime($threadMessage['created_at'])); ?></span>
                                         </div>
                                         <?php if ($threadMessage['id'] != $message['id']): ?>
@@ -170,7 +170,7 @@ $currentUser = $this->auth->user();
                             <div class="message-header mb-3">
                                 <div class="row">
                                     <div class="col-md-2 fw-bold">送信者：</div>
-                                    <div class="col-md-10"><?php echo htmlspecialchars($message['sender_name']); ?></div>
+                                    <div class="col-md-10"><?php echo htmlspecialchars($message['sender_name'] ?? '（削除されたユーザー）'); ?></div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-2 fw-bold">宛先：</div>

@@ -34,7 +34,7 @@
                 <div class="card mb-4">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <div>
-                            <strong>作成者：</strong> <?= htmlspecialchars($report['creator_name']) ?>
+                            <strong>作成者：</strong> <?= htmlspecialchars($report['creator_name'] ?? '（削除されたユーザー）') ?>
                             <span class="ms-3"><strong>作成日時：</strong> <?= date('Y/m/d H:i', strtotime($report['created_at'])) ?></span>
                         </div>
                         <div>

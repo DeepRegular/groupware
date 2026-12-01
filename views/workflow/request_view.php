@@ -75,7 +75,7 @@ $normalizeOptions = function ($options) {
                         </div>
                         <div class="row mb-2">
                             <div class="col-md-3 fw-bold">申請者:</div>
-                            <div class="col-md-9"><?php echo htmlspecialchars($request['requester_name']); ?></div>
+                            <div class="col-md-9"><?php echo htmlspecialchars($request['requester_name'] ?? '（削除されたユーザー）'); ?></div>
                         </div>
                         <div class="row mb-2">
                             <div class="col-md-3 fw-bold">申請日時:</div>
@@ -213,9 +213,9 @@ $normalizeOptions = function ($options) {
                                 <div class="list-group-item">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div>
-                                            <?php echo htmlspecialchars($approval['approver_name']); ?>
+                                            <?php echo htmlspecialchars($approval['approver_name'] ?? ''); ?>
                                             <?php if ($approval['delegate_id']): ?>
-                                                <span class="text-muted">（代理: <?php echo htmlspecialchars($approval['delegate_name']); ?>）</span>
+                                                <span class="text-muted">（代理: <?php echo htmlspecialchars($approval['delegate_name'] ?? ''); ?>）</span>
                                             <?php endif; ?>
                                         </div>
                                         <div>
@@ -281,7 +281,7 @@ $normalizeOptions = function ($options) {
                             <?php foreach ($comments as $comment): ?>
                                 <div class="card mb-2">
                                     <div class="card-header d-flex justify-content-between">
-                                        <span><?php echo htmlspecialchars($comment['user_name']); ?></span>
+                                        <span><?php echo htmlspecialchars($comment['user_name'] ?? ''); ?></span>
                                         <small><?php echo date('Y/m/d H:i', strtotime($comment['created_at'])); ?></small>
                                     </div>
                                     <div class="card-body">

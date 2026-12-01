@@ -56,7 +56,7 @@ $todayDow = $dayNames[date('w', strtotime($today))];
                                     <div class="gw-schedule-title"><?php echo htmlspecialchars($schedule['title']); ?></div>
                                     <div class="gw-schedule-meta">
                                         <?php if (!empty($schedule['creator_name'])): ?>
-                                            <i class="fas fa-user"></i> <?php echo htmlspecialchars($schedule['creator_name']); ?>
+                                            <i class="fas fa-user"></i> <?php echo htmlspecialchars($schedule['creator_name'] ?? '（削除されたユーザー）'); ?>
                                         <?php endif; ?>
                                         <?php if (!empty($schedule['location'])): ?>
                                             <span class="ms-2"><i class="fas fa-map-marker-alt"></i> <?php echo htmlspecialchars($schedule['location']); ?></span>
@@ -304,7 +304,7 @@ $todayDow = $dayNames[date('w', strtotime($today))];
                             </div>
                             <div class="gw-list-content">
                                 <div class="gw-list-title"><?php echo htmlspecialchars($msg['subject']); ?></div>
-                                <div class="gw-list-desc"><?php echo htmlspecialchars($msg['sender_name']); ?> から</div>
+                                <div class="gw-list-desc"><?php echo htmlspecialchars($msg['sender_name'] ?? '（削除されたユーザー）'); ?> から</div>
                             </div>
                             <span class="gw-list-time"><?php echo date('n/j H:i', strtotime($msg['created_at'])); ?></span>
                         </a>

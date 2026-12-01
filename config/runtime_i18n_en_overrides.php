@@ -128,4 +128,7 @@ return [
     'データベース設定ファイル等の保存先（Web インストーラーの実行中だけ書き込みが必要）' => 'Database configuration files (writable only while the web installer runs)',
     'エクスポートしたファイルの保存先' => 'Exported files',
     'バックアップの保存先（' => 'Backups (',
+
+    // label shown for the author / sender / creator of data whose user was deleted
+    '（削除されたユーザー）' => '(deleted user)',
 ];

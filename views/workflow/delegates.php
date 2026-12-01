@@ -32,7 +32,7 @@ $pageTitle = '代理承認設定';
                                 <?php if (isset($delegations) && !empty($delegations)): ?>
                                     <?php foreach ($delegations as $delegation): ?>
                                         <tr>
-                                            <td><?php echo htmlspecialchars($delegation['delegate_name']); ?></td>
+                                            <td><?php echo htmlspecialchars($delegation['delegate_name'] ?? ''); ?></td>
                                             <td><?php echo $delegation['template_id'] ? htmlspecialchars($delegation['template_name']) : 'すべて'; ?></td>
                                             <td>
                                                 <?php echo date('Y/m/d', strtotime($delegation['start_date'])); ?> ～

@@ -52,7 +52,7 @@ $pageTitle = 'ワークフローテンプレート';
                                 <tr>
                                     <td><?php echo $template['id']; ?></td>
                                     <td><?php echo htmlspecialchars($template['name']); ?></td>
-                                    <td><?php echo htmlspecialchars($template['creator_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($template['creator_name'] ?? '（削除されたユーザー）'); ?></td>
                                     <td>
                                         <?php if ($template['status'] === 'active'): ?>
                                             <span class="badge bg-success">有効</span>

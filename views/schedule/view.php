@@ -117,7 +117,7 @@ $repeatLabels = [
                     
                     <div class="row mb-3">
                         <div class="col-md-3 fw-bold">作成者</div>
-                        <div class="col-md-9"><?php echo htmlspecialchars($schedule['creator_name']); ?></div>
+                        <div class="col-md-9"><?php echo htmlspecialchars($schedule['creator_name'] ?? '（削除されたユーザー）'); ?></div>
                     </div>
                     
                     <div class="row mb-3">

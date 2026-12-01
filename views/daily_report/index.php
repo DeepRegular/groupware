@@ -198,7 +198,7 @@
                                             <?php else: ?>
                                                 <?php foreach ($unread_reports as $report): ?>
                                                     <tr>
-                                                        <td><?= htmlspecialchars($report['creator_name']) ?></td>
+                                                        <td><?= htmlspecialchars($report['creator_name'] ?? '（削除されたユーザー）') ?></td>
                                                         <td><?= date('Y/m/d', strtotime($report['report_date'])) ?></td>
                                                         <td><?= htmlspecialchars($report['title']) ?></td>
                                                         <td><?= date('Y/m/d H:i', strtotime($report['created_at'])) ?></td>

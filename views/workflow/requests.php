@@ -81,7 +81,7 @@ $pageTitle = '申請一覧';
                                     <td><?php echo htmlspecialchars($request['request_number']); ?></td>
                                     <td><?php echo htmlspecialchars($request['title']); ?></td>
                                     <td><?php echo htmlspecialchars($request['template_name']); ?></td>
-                                    <td><?php echo htmlspecialchars($request['requester_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($request['requester_name'] ?? '（削除されたユーザー）'); ?></td>
                                     <td>
                                         <?php
                                         switch ($request['status']) {

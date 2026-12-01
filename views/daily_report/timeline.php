@@ -43,7 +43,7 @@
                                         <div>
                                             <h5 class="mb-1"><a href="<?= BASE_PATH ?>/daily-report/view/<?= $report['id'] ?>" class="text-decoration-none"><?= htmlspecialchars($report['title']) ?></a></h5>
                                             <div class="small text-muted">
-                                                <?= htmlspecialchars($report['creator_name']) ?>
+                                                <?= htmlspecialchars($report['creator_name'] ?? '（削除されたユーザー）') ?>
                                                 ・<?= date('Y/m/d H:i', strtotime($report['created_at'])) ?>
                                             </div>
                                         </div>

@@ -139,7 +139,7 @@ $visibilityLabels = [
                     <h4 class="mb-3"><?php echo htmlspecialchars($post['title']); ?></h4>
 
                     <div class="mb-3">
-                        <span class="bulletin-meta-item"><i class="far fa-user"></i><?php echo htmlspecialchars($post['author_name']); ?></span>
+                        <span class="bulletin-meta-item"><i class="far fa-user"></i><?php echo htmlspecialchars($post['author_name'] ?? '（削除されたユーザー）'); ?></span>
                         <span class="bulletin-meta-item"><i class="far fa-clock"></i>投稿: <?php echo date('Y/m/d H:i', strtotime($post['created_at'])); ?></span>
                         <?php if ($post['updated_at'] !== $post['created_at']): ?>
                             <span class="bulletin-meta-item"><i class="fas fa-edit"></i>更新: <?php echo date('Y/m/d H:i', strtotime($post['updated_at'])); ?></span>
@@ -203,7 +203,7 @@ $visibilityLabels = [
                             <div class="comment-item">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <span class="comment-user"><?php echo htmlspecialchars($comment['user_name']); ?></span>
+                                        <span class="comment-user"><?php echo htmlspecialchars($comment['user_name'] ?? ''); ?></span>
                                         <span class="comment-time"><?php echo date('Y/m/d H:i', strtotime($comment['created_at'])); ?></span>
                                     </div>
                                     <?php if ($comment['user_id'] == $this->auth->id() || $isAdmin): ?>

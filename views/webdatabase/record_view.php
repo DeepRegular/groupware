@@ -51,7 +51,7 @@ $normalizeOptions = static function ($rawOptions): array {
                     <table class="table table-sm">
                         <tr>
                             <th width="30%">作成者</th>
-                            <td><?= htmlspecialchars($record['creator_name']) ?></td>
+                            <td><?= htmlspecialchars($record['creator_name'] ?? '（削除されたユーザー）') ?></td>
                         </tr>
                         <tr>
                             <th>作成日時</th>
@@ -60,7 +60,7 @@ $normalizeOptions = static function ($rawOptions): array {
                         <?php if ($record['updater_id']): ?>
                             <tr>
                                 <th>更新者</th>
-                                <td><?= htmlspecialchars($record['updater_name']) ?></td>
+                                <td><?= htmlspecialchars($record['updater_name'] ?? '') ?></td>
                             </tr>
                             <tr>
                                 <th>更新日時</th>

@@ -58,7 +58,7 @@ $currentUser = $this->auth->user();
                                             </td>
                                             <td>
                                                 <a href="<?php echo BASE_PATH; ?>/messages/view/<?php echo $message['id']; ?>" class="text-truncate d-block">
-                                                    <?php echo htmlspecialchars($message['sender_name']); ?>
+                                                    <?php echo htmlspecialchars($message['sender_name'] ?? '（削除されたユーザー）'); ?>
                                                 </a>
                                             </td>
                                             <td>

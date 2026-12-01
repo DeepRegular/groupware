@@ -43,7 +43,7 @@ $nextWeek = date('Y-m-d', strtotime('+7 day', $baseTs));
                                             <?php foreach ($items as $report): ?>
                                                 <a href="<?= BASE_PATH ?>/daily-report/view/<?= $report['id'] ?>" class="list-group-item list-group-item-action py-2">
                                                     <div class="small fw-bold"><?= htmlspecialchars($report['title']) ?></div>
-                                                    <div class="small text-muted"><?= htmlspecialchars($report['creator_name']) ?></div>
+                                                    <div class="small text-muted"><?= htmlspecialchars($report['creator_name'] ?? '（削除されたユーザー）') ?></div>
                                                 </a>
                                             <?php endforeach; ?>
                                         </div>
