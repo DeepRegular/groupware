@@ -32,10 +32,13 @@
                                                 <select class="form-select" name="filters[<?= $field['id'] ?>]">
                                                     <option value="">すべて</option>
                                                     <?php
-                                                    $options = json_decode($field['options'], true);
-                                                    if ($options) {
+                                                    $options = json_decode((string)$field['options'], true);
+                                                    if (is_array($options)) {
                                                         foreach ($options as $option) {
-                                                            echo '<option value="' . htmlspecialchars($option['value']) . '">' . htmlspecialchars($option['label']) . '</option>';
+                                                            // 選択肢は {value, label} でも文字列でも保存されている
+                                                            $optionValue = (string)(is_array($option) ? ($option['value'] ?? ($option['label'] ?? '')) : $option);
+                                                            $optionLabel = (string)(is_array($option) ? ($option['label'] ?? $optionValue) : $option);
+                                                            echo '<option value="' . htmlspecialchars($optionValue) . '">' . htmlspecialchars($optionLabel) . '</option>';
                                                         }
                                                     }
                                                     ?>
@@ -44,10 +47,13 @@
                                                 <select class="form-select" name="filters[<?= $field['id'] ?>]">
                                                     <option value="">すべて</option>
                                                     <?php
-                                                    $options = json_decode($field['options'], true);
-                                                    if ($options) {
+                                                    $options = json_decode((string)$field['options'], true);
+                                                    if (is_array($options)) {
                                                         foreach ($options as $option) {
-                                                            echo '<option value="' . htmlspecialchars($option['value']) . '">' . htmlspecialchars($option['label']) . '</option>';
+                                                            // 選択肢は {value, label} でも文字列でも保存されている
+                                                            $optionValue = (string)(is_array($option) ? ($option['value'] ?? ($option['label'] ?? '')) : $option);
+                                                            $optionLabel = (string)(is_array($option) ? ($option['label'] ?? $optionValue) : $option);
+                                                            echo '<option value="' . htmlspecialchars($optionValue) . '">' . htmlspecialchars($optionLabel) . '</option>';
                                                         }
                                                     }
                                                     ?>

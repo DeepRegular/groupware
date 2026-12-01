@@ -176,7 +176,16 @@ class WebDatabaseValidationService
         if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
             return [];
         }
-        return $decoded;
+        // 選択肢は {value, label} の配列でも、文字列の配列でも保存されている（record_form.php と同じ扱い）
+        $options = [];
+        foreach ($decoded as $option) {
+            if (is_array($option)) {
+                $options[] = ['value' => (string)($option['value'] ?? ($option['label'] ?? ''))];
+            } elseif (is_scalar($option)) {
+                $options[] = ['value' => (string)$option];
+            }
+        }
+        return $options;
     }
 
     private static function isAllowedOptionValue(array $field, string $value): bool

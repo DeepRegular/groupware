@@ -68,16 +68,16 @@ INSERT IGNORE INTO web_database_fields (id, database_id, name, description, type
 (2,  1, '担当者名', NULL, 'text', NULL, 1, 2, 0, 1, 1),
 (3,  1, '電話番号', NULL, 'phone', NULL, 0, 3, 0, 0, 0),
 (4,  1, 'メールアドレス', NULL, 'email', NULL, 0, 4, 0, 0, 0),
-(5,  1, 'ステータス', NULL, 'select', '["見込み","提案中","契約済","休眠"]', 1, 5, 0, 1, 1),
+(5,  1, 'ステータス', NULL, 'select', '[{"value":"見込み","label":"見込み"},{"value":"提案中","label":"提案中"},{"value":"契約済","label":"契約済"},{"value":"休眠","label":"休眠"}]', 1, 5, 0, 1, 1),
 (6,  1, '備考', NULL, 'textarea', NULL, 0, 6, 0, 0, 0);
 
 -- Fields for 商品マスタ
 INSERT IGNORE INTO web_database_fields (id, database_id, name, description, type, options, required, sort_order, is_title_field, is_filterable, is_sortable) VALUES
 (7,  2, '商品名', NULL, 'text', NULL, 1, 1, 1, 1, 1),
 (8,  2, '商品コード', NULL, 'text', NULL, 1, 2, 0, 1, 1),
-(9,  2, 'カテゴリ', NULL, 'select', '["ソフトウェア","ハードウェア","サービス","サポート"]', 1, 3, 0, 1, 1),
+(9,  2, 'カテゴリ', NULL, 'select', '[{"value":"ソフトウェア","label":"ソフトウェア"},{"value":"ハードウェア","label":"ハードウェア"},{"value":"サービス","label":"サービス"},{"value":"サポート","label":"サポート"}]', 1, 3, 0, 1, 1),
 (10, 2, '単価', NULL, 'currency', NULL, 1, 4, 0, 0, 1),
-(11, 2, 'ステータス', NULL, 'select', '["販売中","販売終了","準備中"]', 1, 5, 0, 1, 1),
+(11, 2, 'ステータス', NULL, 'select', '[{"value":"販売中","label":"販売中"},{"value":"販売終了","label":"販売終了"},{"value":"準備中","label":"準備中"}]', 1, 5, 0, 1, 1),
 (12, 2, '説明', NULL, 'textarea', NULL, 0, 6, 0, 0, 0);
 
 -- Fields for プロジェクト管理
@@ -86,7 +86,7 @@ INSERT IGNORE INTO web_database_fields (id, database_id, name, description, type
 (14, 3, 'PM', '担当プロジェクトマネージャー', 'text', NULL, 1, 2, 0, 1, 1),
 (15, 3, '開始日', NULL, 'date', NULL, 1, 3, 0, 0, 1),
 (16, 3, '終了予定日', NULL, 'date', NULL, 0, 4, 0, 0, 1),
-(17, 3, 'ステータス', NULL, 'select', '["企画","進行中","テスト","完了","保留"]', 1, 5, 0, 1, 1),
+(17, 3, 'ステータス', NULL, 'select', '[{"value":"企画","label":"企画"},{"value":"進行中","label":"進行中"},{"value":"テスト","label":"テスト"},{"value":"完了","label":"完了"},{"value":"保留","label":"保留"}]', 1, 5, 0, 1, 1),
 (18, 3, '予算（万円）', NULL, 'number', NULL, 0, 6, 0, 0, 1);
 
 -- Records for 顧客管理

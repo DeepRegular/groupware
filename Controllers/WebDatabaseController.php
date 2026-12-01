@@ -1000,8 +1000,10 @@ class WebDatabaseController extends Controller
                     $options = json_decode($field['options'], true);
                     if (is_array($options)) {
                         foreach ($options as $option) {
-                            if ($option['value'] == $value) {
-                                $value = $option['label'];
+                            // 選択肢は {value, label} でも文字列でも保存されている
+                            $optionValue = is_array($option) ? ($option['value'] ?? ($option['label'] ?? '')) : $option;
+                            if ($optionValue == $value) {
+                                $value = is_array($option) ? ($option['label'] ?? $optionValue) : $option;
                                 break;
                             }
                         }

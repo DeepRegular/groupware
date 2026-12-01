@@ -215,7 +215,8 @@ const WebDatabaseField = {
             let optionsText = '';
 
             options.forEach(function(option) {
-                optionsText += option.label + '\n';
+                // 文字列の配列で保存された選択肢もある
+                optionsText += (typeof option === 'object' && option !== null ? (option.label ?? option.value ?? '') : option) + '\n';
             });
 
             $('#edit-field-options').val(optionsText.trim());

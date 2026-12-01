@@ -175,6 +175,19 @@ class WebDatabase
  */
 class WebDatabaseField
 {
+    /**
+     * フォームは未選択のリレーション設定を '' で送る。INT / ENUM 列には NULL として渡す。
+     */
+    private function normalizeRelationInput(array $data): array
+    {
+        foreach (['relation_database_id', 'relation_field_id', 'lookup_relation_field_id', 'lookup_target_field_id', 'relation_type'] as $key) {
+            if (array_key_exists($key, $data) && ($data[$key] === '' || $data[$key] === null)) {
+                $data[$key] = null;
+            }
+        }
+        return $data;
+    }
+
     private $db;
 
     public function __construct()
@@ -205,6 +218,7 @@ class WebDatabaseField
      */
     public function create($data)
     {
+        $data = $this->normalizeRelationInput($data);
         $database = $this->db->fetch("SELECT id FROM web_databases WHERE id = ? LIMIT 1", [$data['database_id']]);
         if (!$database) {
             error_log('Failed to create web database field: parent database not found #' . (int) $data['database_id']);
@@ -274,6 +288,7 @@ class WebDatabaseField
      */
     public function update($id, $data)
     {
+        $data = $this->normalizeRelationInput($data);
         $fields = [];
         $values = [];
 
