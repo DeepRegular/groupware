@@ -2,9 +2,9 @@
 // config/database.php
 return [
     'host' => 'localhost',
-    'dbname' => 'g_session',
+    'dbname' => 'groupware',
     'username' => 'root',
     'password' => '',
-    'charset' => 'utf8mb4_general_ci',
+    'charset' => 'utf8mb4',
     'port' => 3306
 ];

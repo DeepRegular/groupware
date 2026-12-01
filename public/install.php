@@ -231,7 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['install_step'])) {
                         . "    'dbname' => " . var_export($db['name'], true) . ",\n"
                         . "    'username' => " . var_export($db['user'], true) . ",\n"
                         . "    'password' => " . var_export($db['pass'], true) . ",\n"
-                        . "    'charset' => 'utf8mb4_general_ci',\n"
+                        . "    'charset' => 'utf8mb4',\n"
                         . "    'port' => " . $db['port'] . "\n"
                         . "];\n";
                     file_put_contents($rootDir . '/config/database.php', $dbConfig);
@@ -278,15 +278,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['install_step'])) {
                     $lastName = $nameParts[0];
                     $firstName = $nameParts[1] ?? '';
 
-                    $stmt = $pdo->prepare("INSERT INTO users (username, password, email, first_name, last_name, display_name, status, role, created_at) VALUES (?, ?, ?, ?, ?, ?, 'active', 'admin', NOW())");
-                    $stmt->execute([
+                    // schema.sql が入れる初期管理者（admin / admin123）を、入力された管理者で置き換える。
+                    // 別に INSERT すると、ユーザー名が admin のときは重複で失敗し、
+                    // それ以外のときは admin / admin123 が残ってしまう。
+                    $userValues = [
                         $admin['username'],
                         $hashedPassword,
                         $admin['email'],
                         $firstName,
                         $lastName,
                         $admin['display_name']
-                    ]);
+                    ];
+                    $seeded = $pdo->query("SELECT id FROM users WHERE username = 'admin'")->fetchColumn();
+                    if ($seeded !== false) {
+                        $stmt = $pdo->prepare("UPDATE users SET username = ?, password = ?, email = ?, first_name = ?, last_name = ?, display_name = ?, status = 'active', role = 'admin' WHERE id = ?");
+                        $stmt->execute(array_merge($userValues, [$seeded]));
+                    } else {
+                        $stmt = $pdo->prepare("INSERT INTO users (username, password, email, first_name, last_name, display_name, status, role, created_at) VALUES (?, ?, ?, ?, ?, ?, 'active', 'admin', NOW())");
+                        $stmt->execute($userValues);
+                    }
 
                     // Insert settings
                     $settingsData = [
@@ -335,9 +345,9 @@ function checkRequirements(): array {
 
     // PHP Version
     $checks[] = [
-        'name' => 'PHP バージョン (>= 7.4)',
+        'name' => 'PHP バージョン (>= 8.2)',
         'detail' => 'PHP ' . PHP_VERSION,
-        'pass' => version_compare(PHP_VERSION, '7.4.0', '>=')
+        'pass' => version_compare(PHP_VERSION, '8.2.0', '>=')
     ];
 
     // Extensions
@@ -347,6 +357,8 @@ function checkRequirements(): array {
         'mbstring' => 'Mbstring',
         'json' => 'JSON',
         'fileinfo' => 'Fileinfo',
+        'curl' => 'cURL',
+        'openssl' => 'OpenSSL',
     ];
     foreach ($extensions as $ext => $label) {
         $checks[] = [
