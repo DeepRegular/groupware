@@ -74,19 +74,62 @@ class FacilityController extends Controller
         ]);
     }
 
+    /**
+     * datetime-local（Y-m-d\TH:i）などを Y-m-d H:i:s にする。読めなければ null
+     */
+    private function parseReservationTime($value)
+    {
+        $value = trim((string)$value);
+        foreach (['Y-m-d\TH:i', 'Y-m-d\TH:i:s', 'Y-m-d H:i', 'Y-m-d H:i:s'] as $format) {
+            $dt = \DateTime::createFromFormat('!' . $format, $value);
+            if ($dt !== false && $dt->format($format) === $value) {
+                return $dt->format('Y-m-d H:i:s');
+            }
+        }
+        return null;
+    }
+
     public function store()
     {
         $data = $_POST;
+        $facilityId = (int)($data['facility_id'] ?? 0);
+        $title = trim((string)($data['title'] ?? ''));
+        $startTime = $this->parseReservationTime($data['start_time'] ?? '');
+        $endTime = $this->parseReservationTime($data['end_time'] ?? '');
+
+        $error = null;
+        if ($facilityId <= 0 || $title === '' || $startTime === null || $endTime === null) {
+            $error = '施設・件名・開始日時・終了日時を入力してください。';
+        } elseif ($endTime <= $startTime) {
+            $error = '終了日時は開始日時より後にしてください。';
+        } else {
+            try {
+                $conflict = $this->db->fetch(
+                    "SELECT id FROM facility_reservations WHERE facility_id = ? AND start_time < ? AND end_time > ? LIMIT 1",
+                    [$facilityId, $endTime, $startTime]
+                );
+                if ($conflict) {
+                    $error = 'その時間帯はすでに予約されています。';
+                }
+            } catch (\Exception $e) {
+                $error = '予約に失敗しました: ' . $e->getMessage();
+            }
+        }
+        if ($error !== null) {
+            $_SESSION['flash_error'] = $error;
+            $this->redirect(BASE_PATH . '/facility' . ($startTime !== null ? '?date=' . substr($startTime, 0, 10) : ''));
+        }
+
         try {
             $this->db->execute(
                 "INSERT INTO facility_reservations (facility_id, user_id, title, start_time, end_time, memo, created_at, updated_at)
                  VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())",
                 [
-                    $data['facility_id'],
+                    $facilityId,
                     $this->auth->id(),
-                    $data['title'] ?? '',
-                    $data['start_time'],
-                    $data['end_time'],
+                    $title,
+                    $startTime,
+                    $endTime,
                     $data['memo'] ?? ''
                 ]
             );
@@ -138,10 +181,15 @@ class FacilityController extends Controller
         }
 
         $data = $_POST;
+        $name = trim((string)($data['name'] ?? ''));
+        if ($name === '') {
+            $_SESSION['flash_error'] = '施設名を入力してください。';
+            $this->redirect(BASE_PATH . '/facility/manage');
+        }
         try {
             $this->db->execute(
                 "INSERT INTO facilities (name, description, capacity, sort_order, created_at) VALUES (?, ?, ?, ?, NOW())",
-                [$data['name'], $data['description'] ?? '', $data['capacity'] ?? 0, $data['sort_order'] ?? 0]
+                [$name, trim((string)($data['description'] ?? '')), max(0, (int)($data['capacity'] ?? 0)), (int)($data['sort_order'] ?? 0)]
             );
             $_SESSION['flash_message'] = '施設を追加しました。';
         } catch (\Exception $e) {

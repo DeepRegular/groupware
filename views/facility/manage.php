@@ -12,6 +12,13 @@
         </div>
         <?php unset($_SESSION['flash_message']); ?>
     <?php endif; ?>
+    <?php if (isset($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <?= htmlspecialchars($_SESSION['flash_error']) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <?php unset($_SESSION['flash_error']); ?>
+    <?php endif; ?>
 
     <!-- 新規施設追加 -->
     <div class="card mb-3">
