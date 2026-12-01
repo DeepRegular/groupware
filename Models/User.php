@@ -138,8 +138,21 @@ class User {
         return $this->db->fetchAll($sql, [$userId]);
     }
     
+    // フォームは未選択の組織を '' で、追加組織をカンマ区切りで送ってくる。
+    // '' のまま INT 列に入れると strict モードの MySQL/MariaDB が拒否する。
+    private function normalizeOrganizationInput(array $data): array {
+        if (array_key_exists('organization_id', $data) && ($data['organization_id'] === '' || $data['organization_id'] === null)) {
+            $data['organization_id'] = null;
+        }
+        if (isset($data['additional_organizations']) && is_string($data['additional_organizations'])) {
+            $data['additional_organizations'] = array_values(array_filter(array_map('trim', explode(',', $data['additional_organizations'])), 'strlen'));
+        }
+        return $data;
+    }
+
     // ユーザーを作成
     public function create($data) {
+        $data = $this->normalizeOrganizationInput($data);
         // 必須項目チェック
         if (empty($data['username']) || empty($data['password']) || empty($data['email']) ||
             empty($data['first_name']) || empty($data['last_name'])) {
@@ -188,7 +201,7 @@ class User {
                         mobile_phone, 
                         status, 
                         role
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             
             $this->db->execute($sql, [
                 $data['username'],
@@ -232,6 +245,7 @@ class User {
     
     // ユーザーを更新
     public function update($id, $data) {
+        $data = $this->normalizeOrganizationInput($data);
         $user = $this->getById($id);
         if (!$user) {
             return false;
