@@ -170,12 +170,12 @@ $appName = $settingModel->getAppName();
                     <tbody>
                         <tr>
                             <td><strong>PHP</strong></td>
-                            <td>7.4 以上（PHP 8.0 以上を推奨）</td>
+                            <td>8.2 以上</td>
                         </tr>
                         <tr>
                             <td><strong>PHP 必須拡張</strong></td>
                             <td>
-                                <code>pdo</code>, <code>pdo_mysql</code>, <code>mbstring</code>, <code>json</code>, <code>fileinfo</code>
+                                <code>pdo</code>, <code>pdo_mysql</code>, <code>mbstring</code>, <code>json</code>, <code>fileinfo</code>, <code>curl</code>, <code>openssl</code>, <code>gd</code> または <code>imagick</code>
                             </td>
                         </tr>
                         <tr>
@@ -191,7 +191,6 @@ $appName = $settingModel->getAppName();
 
                 <h4>推奨設定</h4>
                 <ul>
-                    <li>PHP 8.0 以上のご利用を推奨いたします（パフォーマンスとセキュリティの観点から）</li>
                     <li>Apache をご利用の場合は <code>mod_rewrite</code> を有効にしてください</li>
                     <li>PHP の <code>memory_limit</code> は <strong>128M</strong> 以上を推奨いたします</li>
                     <li><code>upload_max_filesize</code> と <code>post_max_size</code> は、ファイルアップロード機能をご利用になる場合、適切なサイズに設定してください</li>
@@ -220,12 +219,18 @@ $appName = $settingModel->getAppName();
                 <p>Git を使用する場合は、以下のコマンドでファイルを取得してください。</p>
                 <div class="code-block">
                     <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy me-1"></i>コピー</button>
-                    <pre style="margin:0;white-space:pre-wrap;">git clone https://github.com/your-repo/groupware.git /var/www/groupware</pre>
+                    <pre style="margin:0;white-space:pre-wrap;">git clone https://github.com/DeepRegular/groupware.git /var/www/groupware</pre>
                 </div>
                 <p>Git をご利用にならない場合は、ダウンロードした ZIP ファイルを展開し、Web サーバーの公開ディレクトリに配置してください。</p>
                 <div class="code-block">
                     <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy me-1"></i>コピー</button>
                     <pre style="margin:0;white-space:pre-wrap;">unzip groupware.zip -d /var/www/groupware</pre>
+                </div>
+                <p>どちらの場合も、続けて Composer で依存パッケージを導入してください。<code>vendor/</code> はリポジトリに含まれていません。</p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy me-1"></i>コピー</button>
+                    <pre style="margin:0;white-space:pre-wrap;">cd /var/www/groupware
+composer install --no-dev</pre>
                 </div>
 
                 <!-- Step 2 -->
@@ -259,7 +264,7 @@ $appName = $settingModel->getAppName();
     }
 
     location ~ \.php$ {
-        fastcgi_pass unix:/var/run/php/php8.0-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;  # PHP の版に合わせて変更
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         include fastcgi_params;
     }
@@ -293,15 +298,16 @@ FLUSH PRIVILEGES;</pre>
                     <pre style="margin:0;white-space:pre-wrap;">http://groupware.example.com/</pre>
                 </div>
                 <p>インストーラーは以下の 5 ステップで構成されております。</p>
-                <div class="manual-step"><span class="manual-step-num">1</span><span class="manual-step-text"><strong>環境チェック</strong> — PHP バージョンや必須拡張モジュールの確認が行われます。</span></div>
-                <div class="manual-step"><span class="manual-step-num">2</span><span class="manual-step-text"><strong>データベース設定</strong> — ホスト名、データベース名、ユーザー名、パスワードを入力してください。</span></div>
-                <div class="manual-step"><span class="manual-step-num">3</span><span class="manual-step-text"><strong>テーブル作成</strong> — 必要なテーブルが自動的に作成されます。</span></div>
-                <div class="manual-step"><span class="manual-step-num">4</span><span class="manual-step-text"><strong>管理者アカウントの作成</strong> — システム管理者のログイン ID、パスワード、氏名を設定してください。</span></div>
-                <div class="manual-step"><span class="manual-step-num">5</span><span class="manual-step-text"><strong>完了</strong> — インストールが完了しますと、ログイン画面へのリンクが表示されます。</span></div>
+                <div class="manual-step"><span class="manual-step-num">1</span><span class="manual-step-text"><strong>環境チェック</strong> — PHP バージョン、必須拡張モジュール、<code>config/</code>・<code>uploads/</code>・<code>exports/</code> への書き込み権限が確認されます。</span></div>
+                <div class="manual-step"><span class="manual-step-num">2</span><span class="manual-step-text"><strong>データベース設定</strong> — ホスト名、データベース名、ユーザー名、パスワードを入力してください。接続できると <code>schema.sql</code> によってテーブルが作成されます。</span></div>
+                <div class="manual-step"><span class="manual-step-num">3</span><span class="manual-step-text"><strong>管理者アカウントの作成</strong> — システム管理者の表示名、ユーザー名、メールアドレス、パスワードを設定してください。</span></div>
+                <div class="manual-step"><span class="manual-step-num">4</span><span class="manual-step-text"><strong>アプリケーション設定</strong> — アプリケーション名、会社名、タイムゾーンを設定してください。</span></div>
+                <div class="manual-step"><span class="manual-step-num">5</span><span class="manual-step-text"><strong>確認とインストール</strong> — <code>upgrade_*.sql</code> の適用、管理者の登録、<code>config/database.php</code>・<code>config/config.php</code>・<code>install.lock</code> の作成が行われます。</span></div>
+                <p><code>schema.sql</code> が登録する初期管理者（<code>admin</code> / <code>admin123</code>）は、Step 3 で入力した管理者に置き換わります。</p>
 
                 <div class="manual-info">
                     <strong><i class="fas fa-info-circle me-1"></i>情報：</strong>
-                    インストール完了後、セキュリティのため <code>public/install.php</code> を削除するか、プロジェクトルートに <code>install.lock</code> ファイルを作成してください。これにより、インストーラーへの再アクセスが防止されます。
+                    インストールが完了すると、プロジェクトルートに <code>install.lock</code> が自動で作成され、インストーラーは開かなくなります。セキュリティのため、<code>public/install.php</code> も削除してください。
                 </div>
 
                 <!-- Step 5 -->
@@ -340,36 +346,28 @@ return [
     'username' =&gt; 'groupware_user',
     'password' =&gt; 'your_secure_password',
     'charset'  =&gt; 'utf8mb4',
+    'port'     =&gt; 3306,
 ];</pre>
-                </div>
-
-                <h4>3-2. schema.sql のインポート</h4>
-                <p><code>db/</code> ディレクトリに含まれている <code>schema.sql</code> をデータベースにインポートしてください。</p>
-                <div class="code-block">
-                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy me-1"></i>コピー</button>
-                    <pre style="margin:0;white-space:pre-wrap;">mysql -u groupware_user -p groupware_db &lt; db/schema.sql</pre>
-                </div>
-                <div class="manual-tip">
-                    <strong><i class="fas fa-lightbulb me-1"></i>ヒント：</strong>
-                    <code>db/</code> ディレクトリに追加のアップグレード用 SQL ファイルが含まれている場合は、<code>schema.sql</code> の後に日付順でインポートしてください。
-                </div>
-
-                <h4>3-3. 管理者アカウントの作成</h4>
-                <p>データベースに直接、管理者アカウントを登録してください。パスワードは PHP の <code>password_hash()</code> 関数でハッシュ化する必要があります。</p>
-                <div class="code-block">
-                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy me-1"></i>コピー</button>
-                    <pre style="margin:0;white-space:pre-wrap;">php -r "echo password_hash('your_password', PASSWORD_DEFAULT);"</pre>
-                </div>
-                <p>出力されたハッシュ値を使用して、以下の SQL でユーザーを登録してください。</p>
-                <div class="code-block">
-                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy me-1"></i>コピー</button>
-                    <pre style="margin:0;white-space:pre-wrap;">INSERT INTO users (login_id, password, display_name, email, role, status, created_at, updated_at)
-VALUES ('admin', '上記のハッシュ値', '管理者', 'admin@example.com', 'admin', 'active', NOW(), NOW());</pre>
                 </div>
                 <div class="manual-warn">
                     <strong><i class="fas fa-exclamation-triangle me-1"></i>注意：</strong>
-                    パスワードを平文のまま直接 SQL に記述しないでください。必ず <code>password_hash()</code> でハッシュ化した値をご使用ください。
+                    <code>charset</code> には文字セット名の <code>utf8mb4</code> を指定してください。照合順序名（<code>utf8mb4_general_ci</code>）を指定すると接続できません。<code>config/database_sample.php</code> をコピーして編集することもできます。
                 </div>
+
+                <h4>3-2. テーブルの作成</h4>
+                <p><code>db/schema.sql</code> のあとに、<code>db/upgrade_*.sql</code> をすべてファイル名の順にインポートしてください。<code>schema.sql</code> だけでは、掲示板・ファイル管理・日報などのテーブルが揃いません。</p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy me-1"></i>コピー</button>
+                    <pre style="margin:0;white-space:pre-wrap;">cat db/schema.sql db/upgrade_*.sql | mysql -u groupware_user -p groupware_db</pre>
+                </div>
+                <div class="manual-tip">
+                    <strong><i class="fas fa-lightbulb me-1"></i>ヒント：</strong>
+                    既存環境をアップグレードする場合は <code>schema.sql</code> を流し直さず、まだ適用していない <code>upgrade_*.sql</code> だけを日付順に適用してください。
+                </div>
+
+                <h4>3-3. 管理者アカウント</h4>
+                <p><code>schema.sql</code> が初期管理者を登録します。ユーザー名 <code>admin</code>、パスワード <code>admin123</code> でログインし、すぐにパスワードを変更してください。</p>
+                <p>手動インストールでは <code>public/install.php</code> は使いません。削除しておいてください。</p>
             </div>
         </div>
     </div>
@@ -395,7 +393,17 @@ VALUES ('admin', '上記のハッシュ値', '管理者', 'admin@example.com', '
                     <tbody>
                         <tr>
                             <td><code>config/</code></td>
-                            <td>データベース設定ファイル等の保存先（インストール時に書き込みが必要）</td>
+                            <td>データベース設定ファイル等の保存先（Web インストーラーの実行中だけ書き込みが必要）</td>
+                            <td><code>775</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>exports/</code></td>
+                            <td>エクスポートしたファイルの保存先</td>
+                            <td><code>775</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>storage/</code></td>
+                            <td>バックアップの保存先（<code>storage/backups/</code>）</td>
                             <td><code>775</code></td>
                         </tr>
                         <tr>
@@ -414,8 +422,8 @@ VALUES ('admin', '上記のハッシュ値', '管理者', 'admin@example.com', '
                 <p>以下のコマンドで権限を設定できます。</p>
                 <div class="code-block">
                     <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy me-1"></i>コピー</button>
-                    <pre style="margin:0;white-space:pre-wrap;">chmod -R 775 config/ uploads/ public/uploads/
-chown -R www-data:www-data config/ uploads/ public/uploads/</pre>
+                    <pre style="margin:0;white-space:pre-wrap;">chmod -R 775 config/ uploads/ public/uploads/ exports/ storage/
+chown -R www-data:www-data config/ uploads/ public/uploads/ exports/ storage/</pre>
                 </div>
                 <div class="manual-tip">
                     <strong><i class="fas fa-lightbulb me-1"></i>ヒント：</strong>

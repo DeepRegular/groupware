@@ -200,112 +200,69 @@
 
 | 項目 | 要件 |
 |------|------|
-| PHP | 8.1 以上 |
-| MySQL | 5.7 以上 |
+| PHP | 8.2 以上（依存パッケージの `brick/math` と `web-token/jwt-library` が 8.2 を要求します） |
+| PHP 拡張 | `pdo_mysql`, `mbstring`, `json`, `fileinfo`, `curl`, `openssl`, `ctype`, `gd` または `imagick` |
+| データベース | MySQL 5.7 以上 または MariaDB（MariaDB 11.8 で新規インストールを確認） |
 | Webサーバー | Apache（mod_rewrite 有効）または Nginx |
 | Composer | 2.x |
+
+Debian / Ubuntu では、PHP 拡張は `php-mysql php-mbstring php-curl php-gd` で揃います（`json`・`fileinfo`・`openssl`・`ctype` は PHP 本体に含まれています）。
 
 ---
 
 ## Quick Start / クイックスタート
 
 ```bash
-# リポジトリをクローン
-git clone https://github.com/Yuusuke9228/groupware.git
+# リポジトリをクローンして依存パッケージを入れる
+git clone https://github.com/DeepRegular/groupware.git
 cd groupware
+composer install --no-dev
 
-# 依存パッケージをインストール
-composer install
+# データベースと専用ユーザーを作る（パスワードは置き換えてください）
+sudo mysql -e "CREATE DATABASE groupware CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+  CREATE USER 'groupware'@'localhost' IDENTIFIED BY 'change-me';
+  GRANT ALL PRIVILEGES ON groupware.* TO 'groupware'@'localhost';"
 
-# 設定ファイルをコピー
+# テーブルを作る（schema.sql のあとに upgrade_*.sql をすべて名前順に流す）
+cat db/schema.sql db/upgrade_*.sql | mysql -u groupware -p groupware
+
+# 設定ファイルを置く（database.php の username / password を上で作ったものに書き換える）
 cp config/database_sample.php config/database.php
 cp config/config_sample.php config/config.php
-
-# データベース設定を編集
 vi config/database.php
 
-# データベースを作成・セットアップ
-mysql -u root -p -e "CREATE DATABASE groupware CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
-mysql -u root -p groupware < db/schema.sql
+# Web サーバーが書き込むディレクトリを渡す
+sudo chown -R www-data uploads exports storage public/uploads
 
-# Webサーバーの DocumentRoot を public/ に設定
-# ブラウザでアクセス → admin / admin123 でログイン
+# Web サーバーの DocumentRoot を public/ に設定し、admin / admin123 でログイン
 ```
+
+`schema.sql` だけでは掲示板・ファイル管理・日報などのテーブルが揃いません。新規インストールでも `upgrade_*.sql` まで流してください。
 
 ---
 
 ## Installation / インストール手順
 
-### 方法1: 手動インストール
+インストールの方法は 2 つあります。
 
-#### 1. リポジトリのクローン
+- **Web インストーラー**: 設定ファイルを置かずにブラウザで開くと、画面の案内に沿って DB の作成から管理者の登録までを行います。
+- **手動インストール**: コマンドで DB を作り、設定ファイルを自分で書きます。クイックスタートと同じ手順を詳しく説明したものです。
+
+どちらの場合も、最初にファイルの配置・依存パッケージ・Web サーバーの設定・ディレクトリの権限を済ませておきます。
+
+### 共通の準備
+
+#### 1. ファイルの配置と依存パッケージ
 
 ```bash
-git clone https://github.com/Yuusuke9228/groupware.git
+git clone https://github.com/DeepRegular/groupware.git
 cd groupware
+composer install --no-dev
 ```
 
-#### 2. 依存パッケージのインストール
+#### 2. Web サーバーの設定
 
-```bash
-composer install
-```
-
-#### 3. 設定ファイルの準備
-
-```bash
-cp config/database_sample.php config/database.php
-cp config/config_sample.php config/config.php
-```
-
-#### 4. データベース設定
-
-`config/database.php` を編集し、お使いの環境に合わせて設定してください:
-
-```php
-return [
-    'host'     => 'localhost',
-    'dbname'   => 'groupware',
-    'username' => 'your_db_user',
-    'password' => 'your_db_password',
-    'charset'  => 'utf8mb4_general_ci',
-    'port'     => 3306
-];
-```
-
-#### 5. アプリケーション設定
-
-`config/config.php` を編集し、必要に応じて設定を変更してください:
-
-```php
-return [
-    'app' => [
-        'name'     => 'GroupWare',
-        'version'  => 'v0.9.0-beta.6',
-        'timezone' => 'Asia/Tokyo',
-        'debug'    => false,        // 本番環境では false に設定
-        'url'      => 'https://your-domain.com'
-    ],
-    'auth' => [
-        'session_name'     => 'gsession_user',
-        'session_lifetime' => 86400,
-        'remember_me_days' => 30
-    ],
-    'upload' => [
-        'max_size'           => 10485760, // 10MB
-        'allowed_extensions' => ['jpg','jpeg','png','gif','pdf','doc','docx','xls','xlsx','ppt','pptx']
-    ]
-];
-```
-
-#### 6. データベースのセットアップ
-
-```bash
-mysql -u root -p -e "CREATE DATABASE groupware CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
-mysql -u root -p groupware < db/schema.sql
-```
-
-#### 7. Webサーバーの設定
+DocumentRoot は `public/` にします。
 
 **Apache の場合:**
 
@@ -349,14 +306,120 @@ server {
 }
 ```
 
-#### 8. ディレクトリの権限設定
+`fastcgi_pass` のソケットは、お使いの PHP-FPM に合わせてください（Debian 13 なら `/run/php/php8.4-fpm.sock`）。
+
+#### 3. ディレクトリの権限
+
+Web サーバーの実行ユーザー（Debian / Ubuntu なら `www-data`）が、次のディレクトリに書き込めるようにします。
+
+| ディレクトリ | 用途 |
+|------|------|
+| `uploads/` | 添付ファイル |
+| `public/uploads/` | 公開するアップロードファイル |
+| `exports/` | エクスポートしたファイル |
+| `storage/` | バックアップ（`storage/backups/`） |
+| `config/` | Web インストーラーが設定ファイルを書く間だけ |
 
 ```bash
-# 既存権限を壊さないため、必要最小限のみ設定
-chmod 775 uploads exports public/uploads
+sudo chown -R www-data uploads exports storage public/uploads
+# Web インストーラーを使う場合は、インストールが終わるまで config/ も
+sudo chown www-data config
 ```
 
-#### 9. メール通知の設定（任意）
+所有者を変えたくない場合は、Web サーバーのグループに渡して `chmod 775` にしてください。所有者が別のユーザーのまま `chmod 775` にしただけでは、Web サーバーからは書き込めません。
+
+### 方法1: Web インストーラー
+
+1. データベースを作ります。インストーラーは `CREATE DATABASE IF NOT EXISTS` を実行するので、権限のあるユーザーなら作成も任せられます。専用ユーザーで入れる場合は、先に作っておいてください。
+
+   ```bash
+   sudo mysql -e "CREATE DATABASE groupware CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+     CREATE USER 'groupware'@'localhost' IDENTIFIED BY 'change-me';
+     GRANT ALL PRIVILEGES ON groupware.* TO 'groupware'@'localhost';"
+   ```
+
+2. `config/database.php` を置かずに、ブラウザでトップページを開きます。`/install.php` に案内されます。
+3. 画面の 5 ステップに沿って進めます。
+   1. 環境チェック（PHP の版・拡張・書き込み権限）
+   2. データベースの接続情報。ここで `schema.sql` が流れます
+   3. 管理者アカウント
+   4. アプリケーション名・会社名・タイムゾーン
+   5. 確認とインストール。`upgrade_*.sql` の適用、`config/database.php`・`config/config.php`・`install.lock` の作成を行います
+4. 登録した管理者でログインします。`schema.sql` が入れる初期管理者（`admin` / `admin123`）は、ここで登録した内容に置き換わります。
+5. 終わったら `public/install.php` を削除し、`config/` の所有者を元に戻してください。`install.lock` があるあいだはインストーラーは開きませんが、ファイルは残さないほうが安全です。
+
+### 方法2: 手動インストール
+
+#### 1. データベースの作成
+
+```bash
+sudo mysql -e "CREATE DATABASE groupware CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+  CREATE USER 'groupware'@'localhost' IDENTIFIED BY 'change-me';
+  GRANT ALL PRIVILEGES ON groupware.* TO 'groupware'@'localhost';"
+```
+
+#### 2. テーブルの作成
+
+`schema.sql` のあとに、`db/upgrade_*.sql` を**すべて**ファイル名の順に流します。`schema.sql` だけでは足りないテーブルがあります。
+
+```bash
+cat db/schema.sql db/upgrade_*.sql | mysql -u groupware -p groupware
+```
+
+`schema.sql` は初期管理者 `admin`（パスワード `admin123`）と組織「本社」も登録します。
+
+#### 3. 設定ファイル
+
+```bash
+cp config/database_sample.php config/database.php
+cp config/config_sample.php config/config.php
+```
+
+`config/database.php` を、作ったデータベースとユーザーに合わせます:
+
+```php
+return [
+    'host'     => 'localhost',
+    'dbname'   => 'groupware',
+    'username' => 'groupware',
+    'password' => 'change-me',
+    'charset'  => 'utf8mb4',
+    'port'     => 3306
+];
+```
+
+`charset` は文字セット名の `utf8mb4` です。照合順序名（`utf8mb4_general_ci`）を書くと、PDO が `Unknown character set` で接続できません。
+
+`config/config.php` は必要に応じて変更してください:
+
+```php
+return [
+    'app' => [
+        'name'     => 'GroupWare',
+        'version'  => 'v0.9.0-beta.6',
+        'timezone' => 'Asia/Tokyo',
+        'debug'    => false,        // 本番環境では false に設定
+        'url'      => 'https://your-domain.com'
+    ],
+    'auth' => [
+        'session_name'     => 'gsession_user',
+        'session_lifetime' => 86400,
+        'remember_me_days' => 30
+    ],
+    'upload' => [
+        'max_size'           => 10485760, // 10MB
+        'allowed_extensions' => ['jpg','jpeg','png','gif','pdf','doc','docx','xls','xlsx','ppt','pptx']
+    ]
+];
+```
+
+手動インストールでは `public/install.php` は使いません。削除しておいてください。
+
+#### 4. ログイン
+
+`admin` / `admin123` でログインし、すぐにパスワードを変更してください。
+
+### メール通知の設定（任意）
 
 管理画面の「設定 > メール設定」から送信方式（SMTP / sendmail / PHP mail()）を設定できます。
 
@@ -379,22 +442,15 @@ php scripts/rebuild_demo_data.php --mode=refresh --years=3
 php scripts/rebuild_demo_data.php --mode=rebuild --years=3
 ```
 
-### 方法2: Webインストーラー
-
-> Webインストーラーが利用可能な場合、ブラウザから `/install` にアクセスして画面の指示に従ってください。
-
 ### 既存環境のアップグレード
 
-既存環境を更新する場合は、`db/schema.sql` を丸ごと再適用せず、`db/upgrade_*.sql` を新しい日付順に適用してください。
+既存環境では `db/schema.sql` を流し直さないでください。まだ適用していない `db/upgrade_*.sql` を、ファイル名（日付）の順に適用します。
 
 ```bash
-# 例: 直近の追加アップグレードを適用
-mysql -u <user> -p <database> < db/upgrade_20260327_daily_report_structured.sql
+# 例: 2026-03-28 以降のファイルを適用する
 mysql -u <user> -p <database> < db/upgrade_20260328_daily_report_advanced.sql
 mysql -u <user> -p <database> < db/upgrade_20260328_fk_stability.sql
-mysql -u <user> -p <database> < db/upgrade_20260328_webdatabase_nocode.sql
-mysql -u <user> -p <database> < db/upgrade_20260401_file_checkout_repair.sql
-mysql -u <user> -p <database> < db/upgrade_20260401_drive_module.sql
+# ...（以降のファイルも名前順に）
 ```
 
 適用前には必ず DB バックアップを取得してください。
@@ -403,12 +459,16 @@ mysql -u <user> -p <database> < db/upgrade_20260401_drive_module.sql
 
 ## Default Login / 初期ログイン情報
 
+手動インストールでは、`schema.sql` が次の管理者を登録します。
+
 | 項目 | 値 |
 |------|------|
 | ユーザー名 | `admin` |
 | パスワード | `admin123` |
 
 > **重要:** ログイン後、必ず管理者パスワードを変更してください。
+
+Web インストーラーで入れた場合は、インストーラーで登録した管理者でログインします（`admin123` は残りません）。
 
 ---
 
