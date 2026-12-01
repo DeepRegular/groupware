@@ -24,14 +24,15 @@ $pageMap = [
     '/file-share' => 'file-share', '/drive' => 'file-share', '/files' => 'files', '/help' => 'help'
 ];
 
-foreach ($pageMap as $path => $page) {
+// $page はビューに渡されたページ番号と衝突するため、別名で回す
+foreach ($pageMap as $path => $navPage) {
     if ($path === '/' || $path === '') {
         if ($requestUri === '/' || $requestUri === '') {
-            $currentPage = $page;
+            $currentPage = $navPage;
             break;
         }
     } elseif (strpos($requestUri, $path) !== false) {
-        $currentPage = $page;
+        $currentPage = $navPage;
         break;
     }
 }
