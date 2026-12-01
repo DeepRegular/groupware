@@ -94,7 +94,7 @@ return [
     // help/install_manual: text nodes added with the installation fixes.
     // Keys are long and page-specific on purpose: every key is also applied as a substring.
     '8.2 以上' => '8.2 or later',
-    'どちらの場合も、続けて Composer で依存パッケージを導入してください。' => 'In either case, then install the dependencies with Composer.',
+    'どちらの場合も、続けて Composer で依存パッケージを導入してください。' => 'In either case, then install the dependencies with Composer. ',
     'はリポジトリに含まれていません。' => ' is not included in the repository.',
     '— PHP バージョン、必須拡張モジュール、次のディレクトリへの書き込み権限が確認されます:' => '— Checks the PHP version, the required extensions, and write access to these directories:',
     '— ホスト名、データベース名、ユーザー名、パスワードを入力してください。接続できると' => '— Enter the host name, database name, user name and password. Once connected, ',
@@ -107,7 +107,7 @@ return [
     'が登録する初期管理者（' => ' seeds an initial administrator (',
     '）は、Step 3 で入力した管理者に置き換わります。' => '), which is replaced by the administrator entered in Step 3.',
     'インストールが完了すると、プロジェクトルートに' => 'When the installation finishes, the installer creates ',
-    'が自動で作成され、インストーラーは開かなくなります。' => ' in the project root and will no longer open.',
+    'が自動で作成され、インストーラーは開かなくなります。' => ' in the project root and will no longer open. ',
     'はセキュリティのため削除してください。' => ' should be deleted for security.',
     'には文字セット名の' => ' must be the character set name ',
     'を指定してください。照合順序名（' => '. With a collation name (',
