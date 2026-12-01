@@ -697,3 +697,6 @@ const User = {
         return re.test(email);
     }
 };
+
+// app.js looks page modules up as window[name]; a top-level const is not a window property.
+window.User = User;
