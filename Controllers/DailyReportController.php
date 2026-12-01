@@ -1188,7 +1188,7 @@ class DailyReportController extends Controller
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         echo "\xEF\xBB\xBF";
         $fp = fopen('php://output', 'w');
-        fputcsv($fp, ['日報ID', '日付', '作成者', 'タイトル', '状態', '計画金額', '実績金額', '計画時間', '実績時間', '数量']);
+        fputcsv($fp, ['日報ID', '日付', '作成者', 'タイトル', '状態', '計画金額', '実績金額', '計画時間', '実績時間', '数量'], ',', '"', '\\');
         foreach ($rows as $row) {
             fputcsv($fp, [
                 $row['id'],
@@ -1201,7 +1201,7 @@ class DailyReportController extends Controller
                 $row['planned_hours_total'],
                 $row['actual_hours_total'],
                 $row['quantity_total']
-            ]);
+            ], ',', '"', '\\');
         }
         fclose($fp);
         exit;

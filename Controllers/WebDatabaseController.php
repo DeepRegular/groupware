@@ -974,7 +974,7 @@ class WebDatabaseController extends Controller
             }
         }
 
-        fputcsv($output, $headers);
+        fputcsv($output, $headers, ',', '"', '\\');
 
         // レコードをページングなしで全件取得
         $records = $this->recordModel->getAllByDatabaseId($databaseId, $search, $filters);
@@ -1032,7 +1032,7 @@ class WebDatabaseController extends Controller
                 $rowData[] = $value;
             }
 
-            fputcsv($output, $rowData);
+            fputcsv($output, $rowData, ',', '"', '\\');
         }
 
         // 出力バッファをフラッシュして終了

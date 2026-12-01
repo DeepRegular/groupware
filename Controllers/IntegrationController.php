@@ -248,13 +248,13 @@ class IntegrationController extends Controller
         echo "\xEF\xBB\xBF";
         $out = fopen('php://output', 'w');
         if (!empty($rows)) {
-            fputcsv($out, array_keys($rows[0]));
+            fputcsv($out, array_keys($rows[0]), ',', '"', '\\');
             foreach ($rows as $row) {
-                fputcsv($out, $row);
+                fputcsv($out, $row, ',', '"', '\\');
             }
         } else {
-            fputcsv($out, ['message']);
-            fputcsv($out, ['no_data']);
+            fputcsv($out, ['message'], ',', '"', '\\');
+            fputcsv($out, ['no_data'], ',', '"', '\\');
         }
         fclose($out);
         exit;

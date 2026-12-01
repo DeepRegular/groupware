@@ -1746,11 +1746,11 @@ class WorkflowController extends Controller
             fputs($fp, "\xEF\xBB\xBF");
 
             // 基本情報のヘッダーと値を書き込む
-            fputcsv($fp, ['基本情報', '']);
-            fputcsv($fp, ['申請番号', $exportData['request']['request_number']]);
-            fputcsv($fp, ['テンプレート', $exportData['request']['template_name']]);
-            fputcsv($fp, ['タイトル', $exportData['request']['title']]);
-            fputcsv($fp, ['申請者', $exportData['request']['requester_name']]);
+            fputcsv($fp, ['基本情報', ''], ',', '"', '\\');
+            fputcsv($fp, ['申請番号', $exportData['request']['request_number']], ',', '"', '\\');
+            fputcsv($fp, ['テンプレート', $exportData['request']['template_name']], ',', '"', '\\');
+            fputcsv($fp, ['タイトル', $exportData['request']['title']], ',', '"', '\\');
+            fputcsv($fp, ['申請者', $exportData['request']['requester_name']], ',', '"', '\\');
 
             // ステータスを日本語に変換
             $status = '';
@@ -1774,14 +1774,14 @@ class WorkflowController extends Controller
                     $status = $exportData['request']['status'];
                     break;
             }
-            fputcsv($fp, ['ステータス', $status]);
-            fputcsv($fp, ['申請日時', date('Y年m月d日 H:i', strtotime($exportData['request']['created_at']))]);
+            fputcsv($fp, ['ステータス', $status], ',', '"', '\\');
+            fputcsv($fp, ['申請日時', date('Y年m月d日 H:i', strtotime($exportData['request']['created_at']))], ',', '"', '\\');
 
             // 空行
-            fputcsv($fp, []);
+            fputcsv($fp, [], ',', '"', '\\');
 
             // 申請内容
-            fputcsv($fp, ['申請内容', '']);
+            fputcsv($fp, ['申請内容', ''], ',', '"', '\\');
 
             foreach ($exportData['form_definitions'] as $field) {
                 $fieldId = $field['field_id'];
@@ -1793,7 +1793,7 @@ class WorkflowController extends Controller
 
                 // 見出しの場合
                 if ($field['field_type'] === 'heading') {
-                    fputcsv($fp, [$field['label'], '']);
+                    fputcsv($fp, [$field['label'], ''], ',', '"', '\\');
                     continue;
                 }
 
@@ -1808,7 +1808,7 @@ class WorkflowController extends Controller
                             return $opt['value'] === $fieldValue;
                         });
                         $displayValue = !empty($selectedOption) ? reset($selectedOption)['label'] : $fieldValue;
-                        fputcsv($fp, [$field['label'], $displayValue]);
+                        fputcsv($fp, [$field['label'], $displayValue], ',', '"', '\\');
                         break;
 
                     case 'checkbox':
@@ -1824,30 +1824,30 @@ class WorkflowController extends Controller
                                 $displayValue .= (!empty($selectedOption) ? reset($selectedOption)['label'] : $value) . ', ';
                             }
                             $displayValue = rtrim($displayValue, ', ');
-                            fputcsv($fp, [$field['label'], $displayValue]);
+                            fputcsv($fp, [$field['label'], $displayValue], ',', '"', '\\');
                         } else {
-                            fputcsv($fp, [$field['label'], '選択なし']);
+                            fputcsv($fp, [$field['label'], '選択なし'], ',', '"', '\\');
                         }
                         break;
 
                     case 'file':
-                        fputcsv($fp, [$field['label'], '[添付ファイル]']);
+                        fputcsv($fp, [$field['label'], '[添付ファイル]'], ',', '"', '\\');
                         break;
 
                     default:
-                        fputcsv($fp, [$field['label'], $fieldValue ?: '未入力']);
+                        fputcsv($fp, [$field['label'], $fieldValue ?: '未入力'], ',', '"', '\\');
                 }
             }
 
             // 空行
-            fputcsv($fp, []);
+            fputcsv($fp, [], ',', '"', '\\');
 
             // 承認履歴
-            fputcsv($fp, ['承認履歴', '']);
+            fputcsv($fp, ['承認履歴', ''], ',', '"', '\\');
 
             if (!empty($exportData['approvals'])) {
                 // 承認履歴テーブルのヘッダー
-                fputcsv($fp, ['ステップ', '承認者', 'ステータス', '日時', 'コメント']);
+                fputcsv($fp, ['ステップ', '承認者', 'ステータス', '日時', 'コメント'], ',', '"', '\\');
 
                 foreach ($exportData['approvals'] as $approval) {
                     $approverName = $approval['approver_name'];
@@ -1882,10 +1882,10 @@ class WorkflowController extends Controller
                         $approvalStatus,
                         $approvalDate,
                         $approval['comment'] ?: '-'
-                    ]);
+                    ], ',', '"', '\\');
                 }
             } else {
-                fputcsv($fp, ['承認履歴はありません']);
+                fputcsv($fp, ['承認履歴はありません'], ',', '"', '\\');
             }
 
             // ファイルを閉じる

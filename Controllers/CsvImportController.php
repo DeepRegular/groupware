@@ -83,9 +83,9 @@ class CsvImportController extends Controller
         echo "\xEF\xBB\xBF";
 
         $fp = fopen('php://output', 'w');
-        fputcsv($fp, $sample['headers']);
+        fputcsv($fp, $sample['headers'], ',', '"', '\\');
         foreach ($sample['rows'] as $row) {
-            fputcsv($fp, $row);
+            fputcsv($fp, $row, ',', '"', '\\');
         }
         fclose($fp);
         exit;
