@@ -508,7 +508,7 @@ class DailyReportController extends Controller
             'tags' => $tags,
             'startDate' => $startDate,
             'endDate' => $endDate,
-            'jsFiles' => ['daily-report.js', 'chart.js']
+            'jsFiles' => ['daily-report.js']
         ];
 
         $this->view('daily_report/stats', $viewData);
@@ -563,7 +563,7 @@ class DailyReportController extends Controller
             'analysisMasters' => $this->reportModel->getAnalysisMasterSet(),
             'users' => $this->auth->isAdmin() ? $this->userModel->getActiveUsers() : [],
             'selectedUserId' => $selectedUserId,
-            'jsFiles' => ['daily-report.js', 'chart.js']
+            'jsFiles' => ['daily-report.js']
         ]);
     }
 
@@ -1237,6 +1237,69 @@ class DailyReportController extends Controller
 
         if ($content === '' && $summary === '' && $issues === '' && $tomorrow === '' && empty($detailItems) && empty($activities) && empty($analysisEntries)) {
             $errors['content'] = '内容・活動ログ・分析明細のいずれかを入力してください';
+        }
+
+        return $errors;
+    }
+
+    private function validateTemplateData($data)
+    {
+        $errors = [];
+
+        $title = trim((string)($data['title'] ?? ''));
+        if ($title === '') {
+            $errors['title'] = 'テンプレート名は必須です';
+        } elseif (mb_strlen($title) > 255) {
+            $errors['title'] = 'テンプレート名は255文字以内で入力してください';
+        }
+
+        if (isset($data['description']) && mb_strlen(trim((string)$data['description'])) > 255) {
+            $errors['description'] = '説明は255文字以内で入力してください';
+        }
+
+        return $errors;
+    }
+
+    private function validateMasterPayload($type, $data)
+    {
+        $errors = [];
+
+        // 名称の上限は各マスタテーブルの name 列の長さ
+        $nameLimits = ['industry' => 120, 'product' => 120, 'process' => 120, 'project' => 150];
+        if (!isset($nameLimits[$type])) {
+            $errors['type'] = 'マスタの種類が正しくありません';
+            return $errors;
+        }
+
+        $name = trim((string)($data['name'] ?? ''));
+        if ($name === '') {
+            $errors['name'] = '名称は必須です';
+        } elseif (mb_strlen($name) > $nameLimits[$type]) {
+            $errors['name'] = '名称は' . $nameLimits[$type] . '文字以内で入力してください';
+        }
+
+        if (mb_strlen(trim((string)($data['code'] ?? ''))) > 50) {
+            $errors['code'] = 'コードは50文字以内で入力してください';
+        }
+
+        return $errors;
+    }
+
+    private function validateMonthlyTargetPayload($data)
+    {
+        $errors = [];
+
+        $month = trim((string)($data['target_month'] ?? ''));
+        if (preg_match('/^\d{4}-(\d{2})$/', $month, $m) !== 1 || (int)$m[1] < 1 || (int)$m[1] > 12) {
+            $errors['target_month'] = '対象月は YYYY-MM 形式で入力してください';
+        }
+
+        $labels = ['target_amount' => '目標金額', 'target_hours' => '目標時間', 'target_quantity' => '目標数量'];
+        foreach ($labels as $key => $label) {
+            $raw = str_replace([',', ' '], '', trim((string)($data[$key] ?? '')));
+            if ($raw !== '' && (!is_numeric($raw) || (float)$raw < 0)) {
+                $errors[$key] = $label . 'は0以上の数値で入力してください';
+            }
         }
 
         return $errors;
